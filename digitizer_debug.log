@@ -1,0 +1,164 @@
+2025-11-30 13:00:43,907 [ERROR] ❌ Error: File neet-2025 not found.
+2025-11-30 13:00:52,116 [INFO] 🚀 [Step 1] Uploading neet-2025.pdf to Gemini...
+2025-11-30 13:00:52,915 [INFO] HTTP Request: POST https://generativelanguage.googleapis.com/upload/v1beta/files "HTTP/1.1 200 OK"
+2025-11-30 13:00:55,346 [INFO] HTTP Request: POST https://generativelanguage.googleapis.com/upload/v1beta/files?upload_id=AOCedOEmghXPR21pV4uLJgk3zVgvZFQAVwvdUfvO8ZTAMFRm9VgbBlGTY1EL1nlYJBsnISbS62KhWi04BVWl-9Sxi90MW3gip4K1m7RuTBU0-g&upload_protocol=resumable "HTTP/1.1 200 OK"
+2025-11-30 13:00:55,347 [INFO] ✅ File Ready: files/5dxdxehe9oq0
+2025-11-30 13:00:55,347 [INFO] ℹ️  To resume later: python digitizer.py neet-2025.pdf files/5dxdxehe9oq0 <start_num>
+2025-11-30 13:00:55,348 [INFO] 🚀 [Step 2] Starting Extraction Loop
+2025-11-30 13:00:55,348 [INFO] ℹ️  Using Model: gemini-2.5-flash
+2025-11-30 13:00:55,348 [INFO] 
+--- Processing Questions 1 to 5 ---
+2025-11-30 13:00:55,355 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 13:01:58,655 [INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-30 13:01:58,660 [ERROR] ❌ JSON Error on 1-5. Saving raw text to debug.
+2025-11-30 13:01:58,663 [INFO] 
+--- Processing Questions 6 to 10 ---
+2025-11-30 13:01:58,664 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 13:09:44,140 [INFO] 🔄 Resuming with existing file: files/5dxdxehe9oq0
+2025-11-30 13:09:44,733 [INFO] HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/files/5dxdxehe9oq0 "HTTP/1.1 200 OK"
+2025-11-30 13:09:44,735 [INFO] ✅ Verified File: files/5dxdxehe9oq0
+2025-11-30 13:09:44,735 [INFO] 🚀 [Step 2] Starting Extraction Loop
+2025-11-30 13:09:44,735 [INFO] ℹ️  Using Model: gemini-2.5-flash
+2025-11-30 13:09:44,735 [INFO] 
+--- Processing Questions 1 to 5 ---
+2025-11-30 13:09:44,741 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 13:11:05,015 [INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-30 13:11:05,024 [INFO] 💾 Saved batch to: batch_1_5.json
+2025-11-30 13:11:05,024 [INFO] 
+--- Processing Questions 6 to 10 ---
+2025-11-30 13:11:05,025 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 13:21:32,222 [INFO] 🔄 Resuming with existing file: files/5dxdxehe9oq0
+2025-11-30 13:21:32,653 [INFO] HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/files/5dxdxehe9oq0 "HTTP/1.1 200 OK"
+2025-11-30 13:21:32,655 [INFO] ✅ Verified File: files/5dxdxehe9oq0
+2025-11-30 13:21:32,655 [INFO] 🚀 [Step 2] Starting Extraction Loop
+2025-11-30 13:21:32,656 [INFO] ℹ️  Using Model: gemini-2.5-flash
+2025-11-30 13:21:32,656 [INFO] 
+--- Processing Questions 1 to 5 ---
+2025-11-30 13:21:32,661 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 13:22:48,527 [INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-30 13:22:48,538 [INFO] 💾 Saved batch to: batch_1_5.json
+2025-11-30 13:22:48,538 [INFO] 
+--- Processing Questions 6 to 10 ---
+2025-11-30 13:22:48,538 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 14:02:38,304 [INFO] 🔄 Resuming with existing file: files/5dxdxehe9oq0
+2025-11-30 14:02:38,711 [INFO] HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/files/5dxdxehe9oq0 "HTTP/1.1 200 OK"
+2025-11-30 14:02:38,713 [INFO] ✅ Verified File: files/5dxdxehe9oq0
+2025-11-30 14:02:38,713 [INFO] 🚀 [Step 2] Starting Extraction Loop
+2025-11-30 14:02:38,713 [INFO] ℹ️  Using Model: gemini-2.5-flash
+2025-11-30 14:02:38,713 [INFO] 
+--- Processing Questions 1 to 5 ---
+2025-11-30 14:02:38,719 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 14:04:26,643 [INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-30 14:04:26,649 [ERROR] ❌ JSON Error on 1-5. Saving raw text to debug.
+2025-11-30 14:04:26,651 [INFO] 
+--- Processing Questions 6 to 10 ---
+2025-11-30 14:04:26,652 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 14:08:45,444 [INFO] 🔄 Resuming with existing file: files/5dxdxehe9oq0
+2025-11-30 14:09:36,720 [INFO] HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/files/5dxdxehe9oq0 "HTTP/1.1 200 OK"
+2025-11-30 14:09:36,722 [INFO] ✅ Verified File: files/5dxdxehe9oq0
+2025-11-30 14:09:36,722 [INFO] 🚀 [Step 2] Starting Extraction Loop
+2025-11-30 14:09:36,722 [INFO] ℹ️  Using Model: gemini-2.5-flash
+2025-11-30 14:09:36,722 [INFO] 
+--- Processing Questions 1 to 5 ---
+2025-11-30 14:09:36,729 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 14:11:06,514 [INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-30 14:11:06,524 [INFO] 💾 Saved batch to: batch_1_5.json
+2025-11-30 14:11:06,524 [INFO] 
+--- Processing Questions 6 to 10 ---
+2025-11-30 14:11:06,525 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 14:12:44,906 [INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-30 14:12:44,918 [INFO] 💾 Saved batch to: batch_6_10.json
+2025-11-30 14:12:44,918 [INFO] 
+--- Processing Questions 11 to 15 ---
+2025-11-30 14:12:44,919 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 14:13:48,163 [INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-30 14:13:48,180 [ERROR] ❌ JSON Error on 11-15. Saving raw text to debug.
+2025-11-30 14:13:48,181 [INFO] 
+--- Processing Questions 16 to 20 ---
+2025-11-30 14:13:48,182 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 14:26:55,398 [INFO] 🔄 Resuming with existing file: files/5dxdxehe9oq0
+2025-11-30 14:26:55,905 [INFO] HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/files/5dxdxehe9oq0 "HTTP/1.1 200 OK"
+2025-11-30 14:26:55,906 [INFO] ✅ Verified File: files/5dxdxehe9oq0
+2025-11-30 14:26:55,906 [INFO] 🚀 [Step 2] Starting Extraction Loop
+2025-11-30 14:26:55,907 [INFO] ℹ️  Using Model: gemini-2.5-flash
+2025-11-30 14:26:55,907 [INFO] 
+--- Processing Questions 1 to 5 ---
+2025-11-30 14:26:55,912 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 14:28:21,613 [INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-30 14:28:21,625 [INFO] 💾 Saved batch to: batch_1_5.json
+2025-11-30 14:28:21,626 [INFO] 
+--- Processing Questions 6 to 10 ---
+2025-11-30 14:28:21,626 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 14:39:26,094 [INFO] 🔄 Resuming with existing file: files/5dxdxehe9oq0
+2025-11-30 14:39:26,520 [INFO] HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/files/5dxdxehe9oq0 "HTTP/1.1 200 OK"
+2025-11-30 14:39:26,521 [INFO] ✅ Verified File: files/5dxdxehe9oq0
+2025-11-30 14:39:26,522 [INFO] 🚀 [Step 2] Starting Extraction Loop
+2025-11-30 14:39:26,522 [INFO] ℹ️  Using Model: gemini-2.5-flash
+2025-11-30 14:39:26,522 [INFO] 
+--- Processing Questions 1 to 5 ---
+2025-11-30 14:39:26,531 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 14:41:06,055 [INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-30 14:41:06,062 [ERROR] ❌ JSON Error on 1-5. Saving raw text to debug.
+2025-11-30 14:41:06,064 [INFO] 
+--- Processing Questions 6 to 10 ---
+2025-11-30 14:41:06,064 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 14:49:13,572 [INFO] 🔄 Resuming with existing file: files/5dxdxehe9oq0
+2025-11-30 14:49:14,141 [INFO] HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/files/5dxdxehe9oq0 "HTTP/1.1 200 OK"
+2025-11-30 14:49:14,143 [INFO] ✅ Verified File: files/5dxdxehe9oq0
+2025-11-30 14:49:14,143 [INFO] 🚀 [Step 2] Starting Extraction Loop
+2025-11-30 14:49:14,143 [INFO] ℹ️  Using Model: gemini-2.5-flash
+2025-11-30 14:49:14,143 [INFO] 
+--- Processing Questions 1 to 5 ---
+2025-11-30 14:49:14,150 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 14:50:48,423 [INFO] 🔄 Resuming with existing file: files/5dxdxehe9oq0
+2025-11-30 14:50:48,917 [INFO] HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/files/5dxdxehe9oq0 "HTTP/1.1 200 OK"
+2025-11-30 14:50:48,919 [INFO] ✅ Verified File: files/5dxdxehe9oq0
+2025-11-30 14:50:48,919 [INFO] 🚀 [Step 2] Starting Extraction Loop
+2025-11-30 14:50:48,919 [INFO] ℹ️  Using Model: gemini-2.5-flash
+2025-11-30 14:50:48,919 [INFO] 
+--- Processing Questions 1 to 5 ---
+2025-11-30 14:50:48,925 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 14:52:10,609 [INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-30 14:52:10,627 [INFO] 💾 Saved batch to: batch_1_5.json
+2025-11-30 14:52:10,627 [INFO] 
+--- Processing Questions 6 to 10 ---
+2025-11-30 14:52:10,627 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 15:01:16,335 [INFO] 🔄 Resuming with existing file: files/5dxdxehe9oq0
+2025-11-30 15:01:16,831 [INFO] HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/files/5dxdxehe9oq0 "HTTP/1.1 200 OK"
+2025-11-30 15:01:16,833 [INFO] ✅ Verified File: files/5dxdxehe9oq0
+2025-11-30 15:01:16,833 [INFO] 🚀 [Step 2] Starting Extraction Loop
+2025-11-30 15:01:16,834 [INFO] ℹ️  Using Model: gemini-2.5-flash
+2025-11-30 15:01:16,834 [INFO] 
+--- Processing Questions 1 to 5 ---
+2025-11-30 15:01:16,842 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 15:02:46,874 [INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-30 15:02:46,883 [INFO] 💾 Saved batch to: batch_1_5.json
+2025-11-30 15:02:46,883 [INFO] 
+--- Processing Questions 6 to 10 ---
+2025-11-30 15:02:46,884 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 15:14:59,200 [INFO] 🔄 Resuming with existing file: files/5dxdxehe9oq0
+2025-11-30 15:14:59,727 [INFO] HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/files/5dxdxehe9oq0 "HTTP/1.1 200 OK"
+2025-11-30 15:14:59,729 [INFO] ✅ Verified File: files/5dxdxehe9oq0
+2025-11-30 15:14:59,729 [INFO] 🚀 [Step 2] Starting Extraction Loop
+2025-11-30 15:14:59,729 [INFO] ℹ️  Using Model: gemini-2.5-flash
+2025-11-30 15:14:59,729 [INFO] 
+--- Processing Questions 1 to 5 ---
+2025-11-30 15:14:59,736 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 15:16:32,044 [INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-30 15:16:32,055 [INFO] 💾 Saved batch to: batch_1_5.json
+2025-11-30 15:16:32,056 [INFO] 
+--- Processing Questions 6 to 10 ---
+2025-11-30 15:16:32,056 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 16:36:23,662 [INFO] 🔄 Resuming with existing file: files/5dxdxehe9oq0
+2025-11-30 16:36:24,308 [INFO] HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/files/5dxdxehe9oq0 "HTTP/1.1 200 OK"
+2025-11-30 16:36:24,314 [INFO] ✅ Verified File: files/5dxdxehe9oq0
+2025-11-30 16:36:24,315 [INFO] 🚀 [Step 2] Starting Extraction Loop
+2025-11-30 16:36:24,315 [INFO] ℹ️  Using Model: gemini-2.5-flash
+2025-11-30 16:36:24,315 [INFO] 
+--- Processing Questions 1 to 3 ---
+2025-11-30 16:36:24,322 [INFO] AFC is enabled with max remote calls: 10.
+2025-11-30 16:37:43,471 [INFO] HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-30 16:37:43,485 [INFO] 💾 Saved batch to: batch_1_3.json
+2025-11-30 16:37:43,485 [INFO] 
+--- Processing Questions 4 to 6 ---
+2025-11-30 16:37:43,486 [INFO] AFC is enabled with max remote calls: 10.
