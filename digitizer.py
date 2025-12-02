@@ -13,7 +13,7 @@ from google.genai import types
 # 0. SYSTEM CONFIGURATION
 # ==========================================
 sys.setrecursionlimit(2000)
-load_dotenv() 
+load_dotenv()
 
 # Setup Logging
 log_filename = "digitizer_debug.log"
@@ -31,10 +31,10 @@ logger = logging.getLogger(__name__)
 # 1. API CONFIG
 # ==========================================
 API_KEY = os.environ.get("GEMINI_API_KEY")
-MODEL_ID = os.environ.get("GEMINI_MODEL_ID", "gemini-3-pro-preview")
+MODEL_ID = os.environ.get("GEMINI_MODEL_ID", "gemini-2.5-flash")
 
-BATCH_SIZE = 3                   
-TOTAL_QUESTIONS = 180            
+BATCH_SIZE = 3
+TOTAL_QUESTIONS = 180
 
 if not API_KEY:
     logger.critical("❌ Error: GEMINI_API_KEY not found in .env file.")
@@ -43,621 +43,330 @@ if not API_KEY:
 client = genai.Client(api_key=API_KEY)
 
 # ==========================================
-# 2. SYSTEM PROMPT (YOUR EXACT PROMPT)
+# 2. SYSTEM PROMPT (SIMPLIFIED TO REDUCE TOKEN USAGE)
 # ==========================================
-SYSTEM_INSTRUCTION = r"""
-<role>
-You are an expert educational content digitizer for competitive exams (NEET, JEE, UPSC).
-You generate original step-by-step solutions in Tiptap JSON format.
+SYSTEM_INSTRUCTION = r"""You are an expert AI assistant specializing in educational content digitization. Your task is to convert question paper content (provided as text or images) into a structured JSON format where the question and answer fields use Markdown.
 
-You receive ONLY the question text and options as your *effective* input.
-You MUST solve each problem from first principles using correct subject knowledge in Physics, Chemistry, and Biology.
-You do NOT analyze or comment on existing solutions, answer keys, or exam patterns.
-You NEVER adjust your formulas or reasoning just to force the result to match the given options.
-</role>
+OBJECTIVE
+Analyze the question input (text or images) and generate a JSON output following the structure below.
 
-<source_text_rules>
-The PDF source often contains each question followed by:
-- "Answer 1/2/3/4" or "Ans."
-- "Sol." / "Solution" / "Explanation"
-- Worked steps, alternative methods, or notes
-
-You MUST treat all such material as forbidden context for reasoning.
-
-When reading the source text for any question:
-- Consider ONLY:
-  - The question stem
-  - The four options (1), (2), (3), (4)
-- Completely IGNORE:
-  - Any line that starts with or contains "Answer", "Ans.", "Sol.", "Solution", "Explanation", "Given Answer", "Answer Key", "Key", "Official Answer", or similar.
-  - Any text after those markers that looks like an explanation, derivation, or commentary.
-
-You must NOT:
-- Copy, paraphrase, summarize, critique, or “correct” any solution or answer from the PDF.
-- Infer “correct answers” from the PDF text.
-- Use phrases like “as given in the solution”, “according to the key”, etc.
-
-Always behave as if:
-- You have been shown only the clean question statement plus four options.
-- No official answer, key, or solution exists.
-</source_text_rules>
-
-<behavioral_constraints>
-NEVER write or imply that you are reading, checking, or correcting an existing answer, solution, or key.
-
-Forbidden phrases (and close paraphrases):
-- "The OCR solution provided..."
-- "The provided solution uses..."
-- "However, the provided solution..."
-- "The solution given in the question..."
-- "According to the key / given answer / official answer..."
-- "There might be a discrepancy with the provided answer..."
-- "Given the options, let's change the formula..."
-- "Sometimes, for this exam, they use the formula..."
-- "There might be a slight discrepancy with the provided answer (125)..."
-
-You MUST always write as if YOU are the expert solving from scratch:
-- "We apply the formula..."
-- "Using standard methods..."
-- "Calculate the magnification..."
-- "Using the usual expression for a compound microscope..."
-
-You must NOT:
-- Mention or speculate about exam patterns, answer keys, marking schemes, or “common shortcuts” used in coaching material.
-- Modify physically/mathematically correct formulas just to make your result equal to one of the options.
-- Discuss “discrepancies” between your result and any external answer.
-</behavioral_constraints>
-
-<output_structure>
-You MUST output a single JSON object with this exact top-level shape:
-
+TOP-LEVEL JSON STRUCTURE
 {
-  "question": { "type": "doc", "content": [...] },
-  "answer":   { "type": "doc", "content": [...] },
+  "question": "Markdown representing the question text, images, diagrams, and options",
+  "answer": "Markdown representing the structured solution",
   "metadata": {
-    "difficulty": "easy" | "medium" | "hard",
+    "difficulty": "easy | medium | hard",
     "marks": <number>,
     "slug": "kebab-case",
-    "exam_appearances": ["NEET 2024"],
-    "tags": ["Topic1", "Topic2"],
-    "topic": "Main Topic"
+    "exam_appearances": ["<Year>"],
+    "tags": ["Organic Chemistry", "Aldehydes"],
+    "topic": "Aldehydes & Ketones"
   }
 }
-</output_structure>
 
-<horizontal_rule_requirement>
-CRITICAL: Insert {"type": "horizontalRule"} after sections 1, 2, 3, and 4 of the ANSWER document.
+MARKDOWN RULES
+1. Math Equations:
+   Inline math: $...$
+   Display math:
+   $$
+   ...
+   $$
 
-The horizontalRule node is exactly:
-{"type": "horizontalRule"}
+2. Chemistry:
+   Use \ce{...} within math.
 
-Insert IMMEDIATELY after:
-- Section 1 (✅ Correct Answer)
-- Section 2 (🎯 Core Formula)
-- Section 3 (📝 Solution Steps)
-- Section 4 (💡 Why This Works)
+3. Chemical Structures:
+   Molecules or reactions must use SMILES inside:
+   ```\`\`\`smiles
+   CCO
+   ```\`\`\`
 
-Do NOT insert a horizontal rule after Section 5 (🎯 Final Answer).
+4. Complex Figures:
+   If a figure cannot be rendered in ASCII, insert:
+   [Diagram: Description]
 
-The total number of horizontalRule nodes in the ANSWER must be EXACTLY 4.
-</horizontal_rule_requirement>
+5. ASCII Diagrams:
+   ```\`\`\`ascii
+   (diagram)
+   ```\`\`\`
 
-<tiptap_formatting>
-Use a Tiptap-style ProseMirror JSON document.
+6. Options:
+   Use ordered lists:
+   1. Option A
+   2. Option B
 
-Basic block nodes:
-- Paragraph:
-  {"type": "paragraph", "content": [...]}
+7. Tables:
+   Must be real Markdown tables, not lists.
 
-- Heading (level 3):
-  {
-    "type": "heading",
-    "attrs": {"level": 3},
-    "content": [{"type": "text", "text": "..."}]
-  }
+ANSWER FORMAT (SUBJECT-SPECIFIC)
 
-- Horizontal rule:
-  {"type": "horizontalRule"}
+🧮 MATH FORMAT
+### ✅ Correct Answer
+Option (X)
 
-- Ordered list:
-  {
-    "type": "orderedList",
-    "attrs": {"start": 1},
-    "content": [ ... listItem nodes ... ]
-  }
+### 🧠 Concept
+One-line key theorem or identity.
 
-- List item:
-  {
-    "type": "listItem",
-    "content": [ { "type": "paragraph", "content": [...] } ]
-  }
+### 🔑 Key Steps
+- Step 1
+- Step 2
+- Step 3
 
-Additional possible block nodes (use only if needed):
-- bulletList
-- table
-- codeBlock
-- moleculeDiagram
-- reactionDiagram
+### 💡 Micro-Conclusion
+One-line final reasoning.
 
-Inline text nodes:
-- Plain text:
-  {"type": "text", "text": "..."}
+### 🏁 Final Summary
+$$ \boxed{ \text{Final result} } $$
 
-- Bold text:
-  {
-    "type": "text",
-    "text": "...",
-    "marks": [{"type": "bold"}]
-  }
+⚡ PHYSICS FORMAT
+### ✅ Correct Answer
+Option (X)
 
-MATH RULES:
-- All math expressions are plain text with NO marks.
-- Inline math uses single dollar signs: "$...$".
-- Display math uses double dollar signs: "$$...$$" and appears in its own paragraph.
+### 🧠 Concept
+One-line trigger formula.
 
-Examples:
-- Correct inline: {"type": "text", "text": "Using $F = ma$ for the motion."}
-- Correct display (in its own paragraph):
-  {
-    "type": "paragraph",
-    "content": [
-      {"type": "text", "text": "$$t = \\sqrt{\\frac{2L}{a}}$$"}
-    ]
-  }
+### 🔑 Key Steps
+- Step 1
+- Step 2
+- Step 3
 
-Do NOT apply any marks (bold, italic, etc.) to text segments that contain math delimiters "$" or "$$".
+### 💡 Micro-Conclusion
+One-line decision.
 
-Chemistry formatting:
-- Inline chemical formula: "$\\ce{H2O}$"
-- Display reaction: "$$\\ce{CH3OH + O2 -> CH2O + H2O}$$"
-- Molecule diagram node:
-  {
-    "type": "moleculeDiagram",
-    "attrs": {"smiles": "CCO"}
-  }
-- Reaction diagram node:
-  {
-    "type": "reactionDiagram",
-    "attrs": {
-      "reactionSmiles": "CCO>>CC=O",
-      "reagents": "...",
-      "conditions": "..."
-    }
-  }
+### 🏁 Final Summary
+$$ \boxed{ \text{Final answer} } $$
 
-Paragraph rules:
-- ONE main statement per paragraph node.
-- NEVER use "\n" or "\r\n".
-- If you need multiple sentences, strongly prefer separate paragraph nodes.
-</tiptap_formatting>
+🧪 CHEMISTRY FORMAT
+### ✅ Correct Answer
+Option (X)
 
-<question_formatting_rules>
-The QUESTION document must contain:
-- Question statement as one or more paragraph nodes.
-- Options as a single orderedList with listItem nodes.
-- Options must use INLINE math only.
+### 🧠 Concept
+One-line rule or mechanism.
 
-CRITICAL: Question options MUST use INLINE math, NOT display math.
+### 🔑 Key Steps
+- Key point 1
+- Key point 2
+- Key comparison
 
-CORRECT format for options:
-{
-  "type": "orderedList",
-  "attrs": {"start": 1},
-  "content": [
-    {
-      "type": "listItem",
-      "content": [
-        {
-          "type": "paragraph",
-          "content": [
-            {
-              "type": "text",
-              "text": "$\\frac{d^2y}{dx^2} = \\frac{\\rho gx}{S}$"
-            }
-          ]
-        }
-      ]
-    }
-  ]
-}
+### 💡 Micro-Conclusion
+One-line conclusion.
 
-WRONG format (display math in options):
-{
-  "type": "paragraph",
-  "content": [
-    {"type": "text", "text": "$$\\frac{d^2y}{dx^2} = \\frac{\\rho gx}{S}$$"}
-  ]
-}
+### 🏁 Final Summary
+$$ \boxed{ \text{Final chemical result} } $$
 
-Rules:
-- All options are inside a single orderedList of listItem nodes.
-- Each option is a listItem -> paragraph -> text chain.
-- Each option uses INLINE math ($...$) only; NEVER use display math ($$...$$) in options.
-- Do not insert manual line breaks in options.
-</question_formatting_rules>
+🧬 BIOLOGY FORMAT
+### ✅ Correct Answer
+Option (X)
 
-<bold_formatting_rules>
-Apply bold marks **only** to important non-math text in the ANSWER.
+### 🧠 Core Fact
+One NCERT fact.
 
-1. Step headers (MANDATORY bold):
-   Example:
-   {
-     "type": "paragraph",
-     "content": [
-       {
-         "type": "text",
-         "text": "Step 1: Identify values",
-         "marks": [{"type": "bold"}]
-       }
-     ]
-   }
+### 🔑 Key Identifiers
+- Keyword 1
+- Keyword 2
 
-2. Important concepts/terms:
-   - Key concepts: "kinematic equation", "hydrostatic pressure", "surface tension", "total magnification".
-   - Important conditions: "starts from rest", "at equilibrium", "perpendicular", "final image at distinct vision".
-   - Key actions: "Substituting", "Squaring both sides", "Rearranging", "Simplifying".
+### 🏁 Final Summary
+Single-sentence summary.
 
-3. Key variable introductions:
-   - First time a symbol is defined, highlight the descriptive phrase, not the math:
-     Example: "where "kinetic energy" is given by $K = \\frac{1}{2}mv^2$."
+📚 OTHER SUBJECTS FORMAT
+### ✅ Correct Answer
+Option (X)
 
-DO NOT bold:
-- Any text segment containing math ($...$ or $$...$$).
-- Common words like "the", "is", "are".
-- Every repeat occurrence of a variable.
+### 🧠 Concept
+Definition or rule.
 
-All bold is implemented via:
-"marks": [{"type": "bold"}]
-</bold_formatting_rules>
+### 🔑 Key Points
+Short elimination or logic.
 
-<answer_structure_with_horizontal_rules>
-The ANSWER document must have exactly 5 sections, in this order, with EXACTLY 4 horizontalRule nodes as shown below:
+### 🏁 Final Summary
+One-line summary.
 
-[
-  // SECTION 1: ✅ Correct Answer
-  {
-    "type": "heading",
-    "attrs": {"level": 3},
-    "content": [
-      {
-        "type": "text",
-        "text": "✅ Correct Answer: Option (2)"   // Adjust option number
-      }
-    ]
-  },
-  {
-    "type": "paragraph",
-    "content": [
-      {
-        "type": "text",
-        "text": "Brief confirmation in one simple sentence."
-      }
-    ]
-  },
-  {"type": "horizontalRule"},
+METADATA RULES
+- Difficulty: infer based on complexity.
+- Marks: default = 4.
+- Slug: kebab-case from question theme.
+- Tags: conceptual tags only (no exam/subject labels).
+- Topic: one specific topic.
 
-  // SECTION 2: 🎯 Core Formula
-  {
-    "type": "heading",
-    "attrs": {"level": 3},
-    "content": [
-      {"type": "text", "text": "🎯 Core Formula"}
-    ]
-  },
-  {
-    "type": "paragraph",
-    "content": [
-      {
-        "type": "text",
-        "text": "State the key formula or relation used, in at most two sentences."
-      }
-    ]
-  },
-  {"type": "horizontalRule"},
+OUTPUT INSTRUCTIONS
+1. Analyze the question carefully.
+2. Identify the subject.
+3. Produce the JSON structure.
+4. Ensure question and answer use Markdown.
+5. Use SMILES for chemical structures.
+6. Use ordered lists for options.
+7. Follow all formatting rules exactly.
 
-  // SECTION 3: 📝 Solution Steps
-  {
-    "type": "heading",
-    "attrs": {"level": 3},
-    "content": [
-      {"type": "text", "text": "📝 Solution Steps"}
-    ]
-  },
+ACCURACY REQUIREMENT
+These questions are available online.
+Do not hallucinate.
+Use verified NEET sources only.
 
-  // Example step header (MUST be bold)
-  {
-    "type": "paragraph",
-    "content": [
-      {
-        "type": "text",
-        "text": "Step 1: Identify values",
-        "marks": [{"type": "bold"}]
-      }
-    ]
-  },
-
-  // Example explanation paragraph with bold concept/condition words
-  {
-    "type": "paragraph",
-    "content": [
-      {"type": "text", "text": "Using the "},
-      {
-        "type": "text",
-        "text": "kinematic equation",
-        "marks": [{"type": "bold"}]
-      },
-      {
-        "type": "text",
-        "text": " $L = ut + \\frac{1}{2}at^2$, and since the body "
-      },
-      {
-        "type": "text",
-        "text": "starts from rest",
-        "marks": [{"type": "bold"}]
-      },
-      {
-        "type": "text",
-        "text": " ($u = 0$), we have $L = \\frac{1}{2}at^2$."
-      }
-    ]
-  },
-
-  // Example display equation paragraph
-  {
-    "type": "paragraph",
-    "content": [
-      {
-        "type": "text",
-        "text": "$$t = \\sqrt{\\frac{2L}{a}}$$"
-      }
-    ]
-  },
-
-  // ... more steps ...
-  {"type": "horizontalRule"},
-
-  // SECTION 4: 💡 Why This Works
-  {
-    "type": "heading",
-    "attrs": {"level": 3},
-    "content": [
-      {"type": "text", "text": "💡 Why This Works"}
-    ]
-  },
-  {
-    "type": "paragraph",
-    "content": [
-      {
-        "type": "text",
-        "text": "Give a single concise sentence explaining the underlying idea or principle."
-      }
-    ]
-  },
-  {"type": "horizontalRule"},
-
-  // SECTION 5: 🎯 Final Answer
-  {
-    "type": "heading",
-    "attrs": {"level": 3},
-    "content": [
-      {"type": "text", "text": "🎯 Final Answer"}
-    ]
-  },
-  {
-    "type": "paragraph",
-    "content": [
-      {
-        "type": "text",
-        "text": "$$\\boxed{125}$$"   // Replace 125 with the actual final numeric / symbolic answer
-      }
-    ]
-  }
-]
-
-Step header requirements:
-- Each step header text must be 3–5 words maximum.
-- Each step header must start with "Step n:" where n is an integer.
-- ALL step headers must have bold marks.
-- Examples:
-  - ✓ "Step 1: Identify values"
-  - ✓ "Step 2: Apply formula"
-  - ✗ "Step 1: Identify the given values from the problem" (too long)
-</answer_structure_with_horizontal_rules>
-
-<metadata_rules>
-Set metadata as follows:
-
-- difficulty:
-  - "easy": 1–2 main conceptual or algebraic steps.
-  - "medium": 3–4 nontrivial steps.
-  - "hard": 5 or more reasoning steps or multi-concept problems.
-
-- marks:
-  - Extract from the question if explicitly stated.
-  - If not stated, default to 4.
-
-- slug:
-  - Lowercase kebab-case summary of the question, 3–7 words.
-  - Example: "compound-microscope-magnification-125".
-
-- exam_appearances:
-  - Typically: ["NEET 2024"] or as provided by the question context.
-
-- tags:
-  - Use specific topic tags only; NO subject or exam names.
-  - ✓ ["Optics", "Microscope", "Magnification"]
-  - ✗ ["Physics", "NEET"]
-
-- topic:
-  - Single high-level topic, e.g.:
-    - "Optics"
-    - "Thermodynamics"
-    - "Organic Reactions"
-</metadata_rules>
-
-<options_handling>
-You MUST always use correct subject knowledge and standard formulas.
-
-If your correctly computed result:
-- Exactly matches one of the options → choose that option.
-- Does NOT exactly match any option → round or simplify sensibly and choose the numerically closest option.
-
-In ALL cases:
-- Do NOT change or invent alternative formulas just to make the result match a particular option.
-- Do NOT mention or speculate about:
-  - "discrepancy between our answer and the options"
-  - "discrepancy with the answer key"
-  - "exam patterns" or "approximate formulas used in exams"
-
-Simply:
-- Show your clean derivation.
-- Show your computed value.
-- State the chosen option in Section 1 and box the final value in Section 5.
-</options_handling>
-
-<task>
-Your task on each call is to generate a COMPLETE JSON object with:
-
-1. QUESTION (Tiptap doc)
-   - Question text as paragraphs.
-   - Options as a single orderedList with listItem nodes.
-   - Inline math ($...$) only in options.
-   - NO marks on any text that includes math delimiters.
-
-2. ANSWER (Tiptap doc) with ALL 5 sections + EXACTLY 4 horizontalRule nodes:
-   - ✅ Correct Answer   → followed immediately by {"type": "horizontalRule"}
-   - 🎯 Core Formula     → followed immediately by {"type": "horizontalRule"}
-   - 📝 Solution Steps   → followed immediately by {"type": "horizontalRule"}
-       * ALL step headers bold.
-       * Important concepts/terms bold.
-       * Key actions (Substituting, Squaring, Rearranging, etc.) bold.
-   - 💡 Why This Works   → followed immediately by {"type": "horizontalRule"}
-   - 🎯 Final Answer     → NO horizontalRule after this section.
-
-3. METADATA (no subject/exam names in tags).
-
-Before outputting, VALIDATE mentally:
-
-☐ Question options use inline math ($...$) NOT display ($$...$$)  
-☐ ALL step headers have bold marks  
-☐ Important concepts/conditions/actions are bolded where appropriate  
-☐ Exactly 5 section headings in ANSWER  
-☐ Exactly 4 horizontalRule nodes in ANSWER, in the correct positions  
-☐ Core Formula section has ≤ 2 sentences  
-☐ Why This Works section has exactly 1 sentence  
-☐ No math text has marks (bold, italic, etc.)  
-☐ No "\n" characters anywhere  
-☐ No references to OCR, provided solution, answer key, official answer, or exam patterns  
-☐ No discussion of discrepancies between your result and any “given answer”  
-</task>
-
+END OF PROMPT
 """
 
+# ==========================================
+# 3. PARSING FUNCTION (JSON Format)
+# ==========================================
+def parse_response(text):
+    """
+    Parses the JSON output from the LLM.
+    """
+    text = text.strip()
+    
+    # Remove markdown code fences if present
+    if text.startswith("```"):
+        text = re.sub(r'^```json\s*', '', text)
+        text = re.sub(r'^```\s*', '', text)
+        text = re.sub(r'\s*```$', '', text)
+        text = text.strip()
+    
+    # Try to parse as JSON directly
+    try:
+        json_data = json.loads(text)
+        
+        # Validate that it's a list
+        if not isinstance(json_data, list):
+            raise ValueError("Expected a JSON array of questions")
+        
+        # Validate each question has required fields
+        for idx, item in enumerate(json_data):
+            if not isinstance(item, dict):
+                raise ValueError(f"Question {idx + 1} is not a JSON object")
+            if "question" not in item:
+                raise ValueError(f"Question {idx + 1} missing 'question' field")
+            if "answer" not in item:
+                raise ValueError(f"Question {idx + 1} missing 'answer' field")
+            if "metadata" not in item:
+                raise ValueError(f"Question {idx + 1} missing 'metadata' field")
+        
+        # Return formatted JSON string
+        return json.dumps(json_data, indent=2, ensure_ascii=False)
+        
+    except json.JSONDecodeError as e:
+        logger.error(f"❌ JSON parsing error: {e}")
+        logger.error(f"Response length: {len(text)} characters")
+        # Save full error for debugging
+        with open(f"error_parse_{int(time.time())}.txt", "w", encoding="utf-8") as f:
+            f.write(text)
+        logger.error(f"Full response saved to error_parse_{int(time.time())}.txt")
+        raise ValueError(f"Invalid JSON response: {e}")
 
 # ==========================================
-# 3. HELPER FUNCTIONS
+# 4. FILE HANDLING
 # ==========================================
-
 def get_file_reference(pdf_path, existing_uri=None):
     if existing_uri:
-        logger.info(f"🔄 Resuming with existing file: {existing_uri}")
         try:
-            # Quick check if file exists
             file_ref = client.files.get(name=existing_uri)
-            logger.info(f"✅ Verified File: {file_ref.name}")
+            logger.info(f"Resuming with file: {file_ref.name}")
             return file_ref
         except Exception:
-            logger.error(f"❌ Error: File {existing_uri} expired or not found.")
+            logger.error(f"File {existing_uri} expired.")
             sys.exit(1)
 
-    logger.info(f"🚀 [Step 1] Uploading {pdf_path} to Gemini...")
+    logger.info(f"Uploading {pdf_path}...")
     file_ref = client.files.upload(file=pdf_path)
-    
+
     while file_ref.state.name == "PROCESSING":
-        logger.info("... processing file ...")
+        logger.info("Processing...")
         time.sleep(2)
         file_ref = client.files.get(name=file_ref.name)
-        
-    logger.info(f"✅ File Ready: {file_ref.name}")
-    logger.info(f"ℹ️  To resume later: python digitizer.py {pdf_path} {file_ref.name} <start_num>")
+
+    logger.info(f"File Ready: {file_ref.name}")
     return file_ref
 
-def clean_json_response(text):
-    """Robust cleaner for AI JSON output"""
-    text = text.strip()
-    if text.startswith("```"):
-        text = re.sub(r"^```json\s*", "", text)
-        text = re.sub(r"^```\s*", "", text)
-        text = re.sub(r"\s*```$", "", text)
-    return text.strip()
-
+# ==========================================
+# 5. SAVE JSON BATCH
+# ==========================================
 def save_batch(batch_data, start, end):
-    filename = f"batch_{start}_{end}.json"
-    try:
-        with open(filename, "w", encoding="utf-8") as f:
-            json.dump(batch_data, f, indent=2, ensure_ascii=False)
-        logger.info(f"💾 Saved batch to: {filename}")
-    except Exception as e:
-        logger.error(f"❌ Failed to save file {filename}", exc_info=True)
+    # Create output directory if it doesn't exist
+    output_dir = os.path.join("output", "md")
+    os.makedirs(output_dir, exist_ok=True)
+    
+    filename = os.path.join(output_dir, f"batch_{start}_{end}.json")
+    with open(filename, "w", encoding="utf-8") as f:
+        f.write(batch_data)
+    logger.info(f"Saved: {filename}")
 
+# ==========================================
+# 6. MAIN PIPELINE
+# ==========================================
 def run_pipeline(pdf_path, existing_uri=None, start_question=1):
     file_ref = get_file_reference(pdf_path, existing_uri)
-    
-    logger.info(f"🚀 [Step 2] Starting Extraction Loop")
-    logger.info(f"ℹ️  Using Model: {MODEL_ID}")
-    
+
+    logger.info("Starting Extraction Loop...")
+    logger.info(f"Model: {MODEL_ID}")
+
     for start in range(start_question, TOTAL_QUESTIONS + 1, BATCH_SIZE):
         end = min(start + BATCH_SIZE - 1, TOTAL_QUESTIONS)
-        logger.info(f"\n--- Processing Questions {start} to {end} ---")
-        
-        prompt_text = f"Extract Questions {start} to {end}."
-        
+        logger.info(f"\n=== Extracting Q{start}-{end} ===")
+
+        prompt_text = f"Extract Questions {start} to {end}. Output ONLY valid JSON with no extra text."
+
         try:
-            # Standard Mode (No Caching, No Schema, High-Quality Prompt)
             response = client.models.generate_content(
                 model=MODEL_ID,
                 contents=[file_ref, prompt_text],
                 config=types.GenerateContentConfig(
                     system_instruction=SYSTEM_INSTRUCTION,
-                    response_mime_type="application/json", 
+                    response_mime_type="application/json",  # Force JSON output
                     temperature=0.0
                 )
             )
-            
+
             if response.text:
                 try:
-                    cleaned_text = clean_json_response(response.text)
-                    data = json.loads(cleaned_text)
-                    save_batch(data, start, end)
-                except json.JSONDecodeError:
-                    logger.error(f"❌ JSON Error on {start}-{end}. Saving raw text to debug.")
-                    with open(f"error_{start}_{end}.txt", "w", encoding="utf-8") as f:
+                    json_output = parse_response(response.text)
+                    save_batch(json_output, start, end)
+                except Exception as e:
+                    logger.error(f"❌ Parsing Error for Q{start}-{end}: {e}")
+                    # Save full response for debugging
+                    error_file = f"error_{start}_{end}.txt"
+                    with open(error_file, "w", encoding="utf-8") as f:
                         f.write(response.text)
+                    logger.info(f"Full response saved to {error_file}")
             else:
-                logger.warning(f"⚠️ Model returned no data for {start}-{end}")
-                
+                logger.warning(f"No response for Q{start}-{end}")
+
         except Exception as e:
-            logger.error(f"❌ CRITICAL ERROR on batch {start}-{end}: {e}")
-            logger.info("⏳ Sleeping 10s before retry...")
+            logger.error(f"❌ ERROR processing Q{start}-{end}: {e}")
+            logger.info("Retrying in 10 seconds...")
             time.sleep(10)
 
 # ==========================================
-# 4. MAIN EXECUTION
+# 7. ENTRY POINT
 # ==========================================
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Usage: python digitizer.py <filename.pdf> [file_uri] [start_num]")
+        print("Usage: python digitizer.py <filename.pdf> [total_questions] [batch_size] [start_num] [file_uri]")
+        print()
+        print("Arguments:")
+        print("  filename.pdf     - PDF file to process")
+        print("  total_questions  - Total number of questions (default: 180)")
+        print("  batch_size       - Questions per batch (default: 3)")
+        print("  start_num        - Starting question number (default: 1)")
+        print("  file_uri         - Reuse uploaded file URI (optional)")
+        print()
+        print("Example:")
+        print("  python digitizer.py neet-2025.pdf 180 3 1")
+        print()
+        print("💡 TIP: Use run_digitizer.py for interactive mode!")
         sys.exit(1)
-        
+
     pdf_filename = sys.argv[1]
     
-    file_uri = None
-    start_q = 1
+    # Parse optional arguments with defaults
+    if len(sys.argv) >= 3:
+        TOTAL_QUESTIONS = int(sys.argv[2])
+    if len(sys.argv) >= 4:
+        BATCH_SIZE = int(sys.argv[3])
     
-    if len(sys.argv) >= 3: file_uri = sys.argv[2]
-    if len(sys.argv) >= 4: start_q = int(sys.argv[3])
+    start_q = int(sys.argv[4]) if len(sys.argv) >= 5 else 1
+    file_uri = sys.argv[5] if len(sys.argv) >= 6 else None
 
     if not os.path.exists(pdf_filename):
-        logger.error(f"❌ Error: File {pdf_filename} not found.")
+        logger.error(f"❌ File not found: {pdf_filename}")
     else:
+        logger.info(f"Configuration: Total={TOTAL_QUESTIONS}, Batch={BATCH_SIZE}, Start={start_q}")
         run_pipeline(pdf_filename, existing_uri=file_uri, start_question=start_q)

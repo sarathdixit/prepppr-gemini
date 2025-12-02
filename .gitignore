@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.log
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Output directories
+output/md/*.json
+output/tiptap/*.json
+
+# Keep directory structure
+!output/md/.gitkeep
+!output/tiptap/.gitkeep
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test files
+test_*.json
+error_*.txt
+
+# PDF files (optional - uncomment if you don't want to track PDFs)
+# *.pdf
